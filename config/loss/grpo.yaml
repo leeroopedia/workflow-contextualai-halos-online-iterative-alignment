@@ -1,0 +1,14 @@
+# Group Relative Policy Optimization
+
+# KL penalty weight
+beta: 0.01
+
+# Clipping parameter for log-ratio, as in PPO
+epsilon: 0.01
+
+# Whether to use sequence-level rewards
+sequence_level: true
+
+trainer: GRPOTrainer
+dataloader: GroupUnpairedPreferenceDataLoader
+sync_reference: false

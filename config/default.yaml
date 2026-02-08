@@ -1,0 +1,98 @@
+# Online Iterative Alignment - Default Configuration
+#
+# This config controls the iterative sample-label-train loop.
+
+# Alignment method: one of "dpo", "kto", "grpo"
+alignment_method: dpo
+
+# Model configuration
+model:
+  # HuggingFace model ID or local path for base model
+  name_or_path: meta-llama/Meta-Llama-3-8B
+  # Path to SFT checkpoint (used as initial policy and frozen reference)
+  sft_checkpoint: null
+  # Path to reward model (Bradley-Terry model or ArmoRM)
+  reward_model_path: null
+  # Number of GPUs for vLLM sampling
+  gpu_count: 4
+  # Policy dtype
+  policy_dtype: bfloat16
+  # Reference dtype
+  reference_dtype: bfloat16
+  # Attention implementation
+  attn_implementation: flash_attention_2
+  # FSDP block name for Llama models
+  block_name: LlamaDecoderLayer
+  # Maximum sequence length
+  max_length: 1250
+  # Maximum prompt length
+  max_prompt_length: 625
+  # Whether to use LoRA
+  use_peft: false
+  # LoRA hyperparameters
+  peft:
+    lora_r: 64
+    lora_alpha: 256
+    lora_dropout: 0.05
+    target_modules: "all-linear"
+
+# Iterative training loop
+loop:
+  # Total number of prompts to use across all rounds
+  total_prompts: 2048
+  # Number of prompts per round
+  prompts_per_round: 512
+  # Dataset for sampling prompts
+  dataset: alpacaeval
+  # Test dataset for evaluation
+  test_dataset: ultrafeedback_armorm
+
+# Sampling configuration
+sampling:
+  temperature: 0.7
+  top_p: 0.95
+  max_tokens: 2048
+  stop_token: "<|im_end|>"
+  # Samples per prompt (4 for DPO pairwise, 8 for KTO binary)
+  num_samples_per_prompt: 4
+  batch_size: 1000
+
+# Labeling configuration
+labeling:
+  # Labeling method: "reward_model" or "api"
+  method: reward_model
+  # Feedback type: "pairwise" or "binary"
+  feedback_type: pairwise
+  # For pairwise feedback: "random", "max", or "min" gap
+  feedback_mode: max
+  # Threshold for filtering pairs: "median", "mean", or a number
+  threshold: "0"
+  batch_size: 16
+  # API-specific (only used if method is "api")
+  api_model: "gpt-4.1-mini"
+
+# Training configuration
+training:
+  learning_rate: 5e-6
+  batch_size: 16
+  gradient_accumulation_steps: 1
+  eval_batch_size: 16
+  warmup_fraction: 0.10
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  n_epochs: 1
+  seed: 1
+  # Loss-specific
+  beta: 0.1  # KL penalty weight for DPO/KTO
+  epsilon: 0.01  # Clipping for GRPO
+  desirable_weight: 1.0  # KTO only
+  undesirable_weight: 1.0  # KTO only
+
+# Logging
+wandb:
+  enabled: true
+  project: halos-online
+  entity: null
+
+# Output directory for all round artifacts
+output_dir: .cache/online_alignment

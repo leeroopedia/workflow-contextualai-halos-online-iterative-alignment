@@ -1,0 +1,13 @@
+# Kahneman-Tversky Optimization
+
+# KL penalty weight; lower values mean less regularization toward the reference model
+beta: 0.1
+
+trainer: KTOTrainer
+dataloader: UnpairedPreferenceDataLoader
+
+# Weights for balancing desirable vs undesirable losses
+desirable_weight: 1.0
+undesirable_weight: 1.0
+
+sync_reference: false
